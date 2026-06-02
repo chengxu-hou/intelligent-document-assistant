@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual Environment
+rag_env/
+.venv/
+venv/
+
+# Environment Variables
+.env
+
+# ChromaDB
+data/vector_db/
+
+# Logs
+logs/
+
+# IDE
+.vscode/
+.idea/
+
+# Streamlit
+.streamlit/
+
+# OS
+.DS_Store
+Thumbs.db
