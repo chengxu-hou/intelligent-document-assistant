@@ -6,15 +6,19 @@ from langchain_openai import OpenAIEmbeddings
 
 load_dotenv()
 
-embeddings = OpenAIEmbeddings(
-    model="openai/text-embedding-3-small",
-    openai_api_key=os.getenv("OPENAI_API_KEY"),
-    openai_api_base=os.getenv("OPENAI_API_BASE")
-)
 
-vector = embeddings.embed_query(
-    "Hello World"
-)
+def get_embeddings():
+    return OpenAIEmbeddings(
+        model="openai/text-embedding-3-small",
+        openai_api_key=os.getenv("OPENAI_API_KEY"),
+        openai_api_base=os.getenv("OPENAI_API_BASE")
+    )
 
-print(f"向量维度: {len(vector)}")
-print(vector[:5])
+
+if __name__ == "__main__":
+    embeddings = get_embeddings()
+
+    vector = embeddings.embed_query("Hello World")
+
+    print(f"向量维度: {len(vector)}")
+    print(vector[:5])
