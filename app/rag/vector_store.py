@@ -1,4 +1,7 @@
 # ChromaDB操作
+import shutil
+import os
+
 from langchain_chroma import Chroma
 
 from app.rag.splitter import split_documents
@@ -9,6 +12,9 @@ PERSIST_DIRECTORY = "data/vector_db"
 
 
 def build_vector_store(pdf_path):
+
+    if os.path.exists(PERSIST_DIRECTORY):
+        shutil.rmtree(PERSIST_DIRECTORY)
 
     chunks = split_documents(pdf_path)
 
