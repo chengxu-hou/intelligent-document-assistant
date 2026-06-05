@@ -13,6 +13,9 @@ venv/
 # ChromaDB
 data/vector_db/
 
+# User uploaded documents
+data/docs/
+
 # Logs
 logs/
 
