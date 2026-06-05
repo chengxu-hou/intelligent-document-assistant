@@ -2,6 +2,7 @@
 import os
 import streamlit as st
 
+from app.rag.vector_store import build_vector_store
 from app.llm.chat import ask_question
 
 st.set_page_config(
@@ -29,7 +30,12 @@ if uploaded_file:
     st.success(f"Uploaded: {uploaded_file.name}")
 
 if st.button("Build Knowledge Base"):
-    st.write("Building...")
+
+    with st.spinner("Building knowledge base..."):
+
+        build_vector_store(save_path)
+
+    st.success("Knowledge Base Built Successfully!")
 
 question = st.text_input(
     "Ask a question about your document:"
