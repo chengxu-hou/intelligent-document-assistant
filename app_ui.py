@@ -5,6 +5,9 @@ import streamlit as st
 from app.rag.vector_store import build_vector_store
 from app.llm.chat import ask_question
 
+if "kb_ready" not in st.session_state:
+    st.session_state.kb_ready = False
+
 st.set_page_config(
     page_title="Intelligent Document Assistant",
     page_icon="📄"
@@ -37,18 +40,24 @@ if st.button("Build Knowledge Base"):
 
     st.success("Knowledge Base Built Successfully!")
 
-question = st.text_input(
-    "Ask a question about your document:"
-)
+    st.session_state.kb_ready = True
 
-if st.button("Ask"):
+if st.session_state.kb_ready:
 
-    if question.strip():
+    st.divider()
 
-        with st.spinner("Thinking..."):
+    question = st.text_input(
+        "Ask a question about the uploaded document:"
+    )
 
-            answer = ask_question(question)
+    if st.button("Ask"):
 
-        st.subheader("Answer")
+        if question.strip():
 
-        st.write(answer)
+            with st.spinner("Thinking..."):
+
+                answer = ask_question(question)
+
+            st.subheader("Answer")
+
+            st.write(answer)
