@@ -1,11 +1,11 @@
 # 文本切分
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from app.rag.loader import load_pdf
+from app.rag.loader import load_document
 
 
 def split_documents(file_path):
 
-    documents = load_pdf(file_path)
+    documents = load_document(file_path)
 
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=1000,
@@ -24,4 +24,4 @@ def split_documents(file_path):
 
 
 if __name__ == "__main__":
-    split_documents("data/docs/test.pdf")
+    split_documents("data/docs/test.md")

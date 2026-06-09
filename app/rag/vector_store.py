@@ -11,12 +11,12 @@ from app.rag.embedding import get_embeddings
 PERSIST_DIRECTORY = "data/vector_db"
 
 
-def build_vector_store(pdf_path):
+def build_vector_store(file_path):
 
     if os.path.exists(PERSIST_DIRECTORY):
         shutil.rmtree(PERSIST_DIRECTORY)
 
-    chunks = split_documents(pdf_path)
+    chunks = split_documents(file_path)
 
     embeddings = get_embeddings()
 
@@ -34,5 +34,5 @@ def build_vector_store(pdf_path):
 if __name__ == "__main__":
 
     build_vector_store(
-        "data/docs/test.pdf"
+        "data/docs/test.md"
     )

@@ -16,8 +16,8 @@ st.set_page_config(
 st.title("📄 Intelligent Document Assistant")
 
 uploaded_file = st.file_uploader(
-    "Upload a PDF document",
-    type=["pdf"]
+    "Upload a document",
+    type=["pdf", "md"]
 )
 
 if uploaded_file:
