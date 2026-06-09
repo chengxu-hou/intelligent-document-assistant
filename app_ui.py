@@ -8,6 +8,9 @@ from app.llm.chat import ask_question
 if "kb_ready" not in st.session_state:
     st.session_state.kb_ready = False
 
+if "chat_history" not in st.session_state:
+    st.session_state.chat_history = []
+
 st.set_page_config(
     page_title="Intelligent Document Assistant",
     page_icon="📄"
@@ -58,6 +61,32 @@ if st.session_state.kb_ready:
 
                 answer = ask_question(question)
 
+                st.session_state.chat_history.append(
+                    {
+                        "question": question,
+                        "response": answer
+                    }
+                )
+
             st.subheader("Answer")
 
             st.write(answer)
+
+            st.divider()
+
+            st.subheader("Chat History")
+
+            for chat in reversed(
+                st.session_state.chat_history
+            ):
+
+                st.markdown(
+                    f"**Q:** {chat['question']}"
+                )
+
+                st.markdown(
+                    f"**A:** {chat['response']}"
+                )
+
+                st.divider()
+            
