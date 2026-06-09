@@ -4,7 +4,7 @@ An AI-powered document assistant that enables conversational question answering 
 
 ## Features
 
-* Upload PDF documents through a web interface
+* Upload PDF and Markdown documents through a web interface
 * Automatically build a vector-based knowledge base
 * Retrieve relevant document content using semantic search
 * Generate context-aware answers with GPT-4o
@@ -23,7 +23,7 @@ An AI-powered document assistant that enables conversational question answering 
 ## Architecture
 
 ```text
-User Uploads PDF
+User Uploads Document (PDF / Markdown)
         ↓
 Document Loader
         ↓
@@ -98,7 +98,7 @@ streamlit run app_ui.py
 
 ### Completed (MVP)
 
-* PDF document upload
+* PDF and Markdown document upload
 * Knowledge base construction
 * Semantic retrieval with ChromaDB
 * GPT-4o powered question answering
@@ -106,7 +106,6 @@ streamlit run app_ui.py
 
 ### Planned Improvements
 
-* Markdown document support
 * Source citation display
 * Structured export tools
 * MCP integration
