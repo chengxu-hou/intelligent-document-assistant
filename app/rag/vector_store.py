@@ -13,8 +13,8 @@ PERSIST_DIRECTORY = "data/vector_db"
 
 def build_vector_store(file_path):
 
-    if os.path.exists(PERSIST_DIRECTORY):
-        shutil.rmtree(PERSIST_DIRECTORY)
+    # if os.path.exists(PERSIST_DIRECTORY):
+    #    shutil.rmtree(PERSIST_DIRECTORY)
 
     chunks = split_documents(file_path)
 
