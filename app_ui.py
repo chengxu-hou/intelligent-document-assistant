@@ -59,18 +59,31 @@ if st.session_state.kb_ready:
 
             with st.spinner("Thinking..."):
 
-                answer = ask_question(question)
+                result = ask_question(question)
+
+                answer = result["answer"]
+
+                sources = result["sources"]
 
                 st.session_state.chat_history.append(
                     {
                         "question": question,
-                        "response": answer
+                        "response": answer,
+                        "sources": sources
                     }
                 )
 
             st.subheader("Answer")
 
             st.write(answer)
+
+            st.subheader("Sources")
+
+            for source in sources:
+                
+                st.write(
+                    f"{source['source']} | Page {source['page']}"
+                )
 
             st.divider()
 
@@ -87,6 +100,14 @@ if st.session_state.kb_ready:
                 st.markdown(
                     f"**A:** {chat['response']}"
                 )
+
+                if "sources" in chat:
+
+                    for source in chat["sources"]:
+
+                        st.caption(
+                            f"📄 {source['source']} | Page {source['page']}"
+                        )
 
                 st.divider()
             

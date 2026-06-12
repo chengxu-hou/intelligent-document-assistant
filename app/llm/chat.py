@@ -34,7 +34,32 @@ def ask_question(question: str):
 
     response = llm.invoke(prompt)
 
-    return response.content
+    sources = []
+
+    for doc in docs:
+
+        source = doc.metadata.get(
+            "source",
+            "Unknown"
+        )
+
+        page = doc.metadata.get(
+            "page",
+            "N/A"
+        )
+
+        sources.append(
+            {
+                "source": source,
+                "page": page
+            }
+        )
+
+    return {
+        "answer": response.content,
+        "sources": sources
+    }    
+
 
 if __name__ == "__main__":
 
