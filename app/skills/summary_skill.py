@@ -1,6 +1,6 @@
 from app.skills.base import BaseSkill
 from app.rag.retriever import get_retriever
-from app.llm.chat import llm
+from app.llm.model import llm
 
 
 class SummarySkill(BaseSkill):
@@ -29,4 +29,7 @@ Summary:
 
         response = llm.invoke(prompt)
 
-        return response.content
+        return {
+            "answer": response.content,
+            "sources": []
+        }
