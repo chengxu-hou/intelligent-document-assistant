@@ -5,10 +5,15 @@ An AI-powered document assistant that enables conversational question answering 
 ## Features
 
 * Upload PDF and Markdown documents through a web interface
-* Automatically build a vector-based knowledge base
-* Retrieve relevant document content using semantic search
-* Generate context-aware answers with GPT-4o
+* Automatically build a vector-based knowledge base using ChromaDB
+* Perform semantic retrieval and context-aware question answering
+* Support multi-turn conversations with sliding-window memory
+* Display source citations for retrieved document chunks
+* Route user requests through a modular Skill framework
+* Generate document summaries via Summary Skill
+* Export chat history to Markdown and JSON formats
 * Interactive Streamlit-based user interface
+
 
 ## Tech Stack
 
@@ -23,7 +28,7 @@ An AI-powered document assistant that enables conversational question answering 
 ## Architecture
 
 ```text
-User Uploads Document (PDF / Markdown)
+User Uploads Document
         ↓
 Document Loader
         ↓
@@ -35,27 +40,57 @@ ChromaDB Vector Store
         ↓
 Retriever
         ↓
-GPT-4o
+Conversation Memory
         ↓
-Answer Generation
+Skill Router
+        ↓
+LLM (GPT-4o)
+        ↓
+Answer / Summary / Export
 ```
+
 
 ## Project Structure
 
 ```text
 intelligent-document-assistant/
 ├── app/
-│   ├── rag/
+│   ├── __init__.py
+│   │
 │   ├── llm/
+│   │   ├── __init__.py
+│   │   ├── model.py
+│   │   ├── prompt.py
+│   │   └── chat.py
+│   │
+│   ├── rag/
+│   │   ├── __init__.py
+│   │   ├── loader.py
+│   │   ├── splitter.py
+│   │   ├── embedding.py
+│   │   ├── vector_store.py
+│   │   └── retriever.py
+│   │
 │   ├── skills/
-│   └── api/
+│   │   ├── __init__.py
+│   │   ├── base.py
+│   │   ├── router.py
+│   │   ├── summary_skill.py
+│   │   └── export_skill.py
+│
 ├── data/
+│   ├── docs/
+│   └── vector_db/
+│
 ├── outputs/
-├── logs/
+│
 ├── app_ui.py
 ├── requirements.txt
+├── .gitignore
 └── README.md
 ```
+
+
 
 ## Getting Started
 
@@ -96,20 +131,27 @@ streamlit run app_ui.py
 
 ## Current Status
 
-### Completed (MVP)
+### Completed
 
-* PDF and Markdown document upload
-* Knowledge base construction
-* Semantic retrieval with ChromaDB
-* GPT-4o powered question answering
-* Streamlit user interface
+* PDF and Markdown document ingestion
+* Automated knowledge base construction with ChromaDB
+* Semantic retrieval and context-aware question answering
+* Multi-turn conversation memory using sliding-window context management
+* Source citation support for retrieved document chunks
+* Modular Skill framework with dynamic query routing
+* Document summarization capability via Summary Skill
+* One-click export of chat history to Markdown and JSON formats
+* Interactive Streamlit-based user interface
 
 ### Planned Improvements
 
-* Source citation display
-* Structured export tools
-* MCP integration
-* Multi-document knowledge base management
+* LLM-based Skill Routing
+* Workflow Engine for Multi-Step Task Execution
+* Tool Calling Integration
+* MCP (Model Context Protocol) Support
+* Multi-Document Knowledge Base Management
+* Hybrid Search and RAG Optimization (RRF / GraphRAG)
+* Agent Runtime Architecture
 
 ## Author
 
