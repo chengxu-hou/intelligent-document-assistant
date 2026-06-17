@@ -10,6 +10,9 @@ def route_query(query):
         return SummarySkill()
 
     if "export markdown" in query_lower:
-        return ExportSkill()
+        return ExportSkill("markdown")
+
+    if "export json" in query_lower:
+        return ExportSkill("json")
 
     return None

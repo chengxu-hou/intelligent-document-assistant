@@ -7,49 +7,73 @@ from app.skills.base import BaseSkill
 
 class ExportSkill(BaseSkill):
 
-    os.makedirs(
-        "outputs",
-        exist_ok=True
-    )
+    def __init__(self, export_type):
+        self.export_type = export_type
 
     def run(self, chat_history):
+
+        os.makedirs(
+            "outputs",
+            exist_ok=True
+        )
 
         timestamp = datetime.now().strftime(
             "%Y%m%d_%H%M%S"
         )
 
-        file_path = (
-            f"outputs/chat_{timestamp}.md"
-        )
+        if self.export_type == "markdown":
 
-        with open(
-            file_path,
-            "w",
-            encoding="utf-8"
-        ) as f:
+            file_path = (
+                f"outputs/chat_{timestamp}.md"
+            )
 
-            f.write("# Chat Export\n\n")
+            with open(
+                file_path,
+                "w",
+                encoding="utf-8"
+            ) as f:
 
-            for chat in chat_history:
+                f.write("# Chat Export\n\n")
 
-                f.write(
-                    f"## Question\n"
-                )
+                for chat in chat_history:
 
-                f.write(
-                    f"{chat['question']}\n\n"
-                )
+                    f.write(
+                        f"## Question\n"
+                    )
 
-                f.write(
-                    f"## Answer\n"
-                )
+                    f.write(
+                        f"{chat['question']}\n\n"
+                    )
 
-                f.write(
-                    f"{chat['response']}\n\n"
+                    f.write(
+                        f"## Answer\n"
+                    )
+
+                    f.write(
+                        f"{chat['response']}\n\n"
+                    )
+
+        elif self.export_type == "json":
+
+            file_path = (
+                f"outputs/chat_{timestamp}.json"
+            )
+
+            with open(
+                file_path,
+                "w",
+                encoding="utf-8"
+            ) as f:
+
+                json.dump(
+                    chat_history,
+                    f,
+                    ensure_ascii=False,
+                    indent=4
                 )
 
         return {
             "answer":
-            f"Markdown exported:\n{file_path}",
+            f"Export completed:\n{file_path}",
             "sources": []
         }
