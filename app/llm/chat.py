@@ -16,7 +16,10 @@ llm = ChatOpenAI(
     temperature=0.7
 )
 
-def ask_question(question: str):
+def ask_question(
+    question: str,
+    chat_history=None
+    ):
 
     retriever = get_retriever()
 
@@ -27,7 +30,19 @@ def ask_question(question: str):
         for doc in docs
     )
 
+    history_text = ""
+
+    if chat_history:
+        
+        for chat in chat_history[-3:]:
+
+            history_text += (
+                f"User: {chat['question']}\n"
+                f"Assistant: {chat['response']}\n\n"
+            )
+
     prompt = RAG_PROMPT.format(
+        history=history_text,
         context=context,
         question=question
     )

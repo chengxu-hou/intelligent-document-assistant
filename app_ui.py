@@ -59,7 +59,10 @@ if st.session_state.kb_ready:
 
             with st.spinner("Thinking..."):
 
-                result = ask_question(question)
+                result = ask_question(
+                    question,
+                    st.session_state.chat_history
+                )
 
                 answer = result["answer"]
 

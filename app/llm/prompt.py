@@ -7,6 +7,9 @@ Answer the user's question based ONLY on the provided context.
 If the answer cannot be found in the context, say:
 "I cannot find the answer in the provided documents."
 
+Conversation History:
+{history}
+
 Context:
 {context}
 
