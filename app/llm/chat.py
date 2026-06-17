@@ -20,6 +20,13 @@ def ask_question(
     skill = route_query(question)
 
     if skill:
+
+        if skill.__class__.__name__ == "ExportSkill":
+
+            return skill.run(
+                chat_history or []
+            )
+
         return skill.run(question)
 
     retriever = get_retriever()

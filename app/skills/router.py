@@ -1,4 +1,5 @@
 from app.skills.summary_skill import SummarySkill
+from app.skills.export_skill import ExportSkill
 
 
 def route_query(query):
@@ -8,4 +9,7 @@ def route_query(query):
     if "summarize" in query_lower:
         return SummarySkill()
 
-    return None    
+    if "export markdown" in query_lower:
+        return ExportSkill()
+
+    return None
