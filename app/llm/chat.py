@@ -5,21 +5,22 @@ from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 
 from app.llm.prompt import RAG_PROMPT
+from app.llm.model import llm
 from app.rag.retriever import get_retriever
+from app.skills.router import route_query
 
 load_dotenv()
 
-llm = ChatOpenAI(
-    model="openai/gpt-4o",
-    openai_api_key=os.getenv("OPENAI_API_KEY"),
-    openai_api_base=os.getenv("OPENAI_API_BASE"),
-    temperature=0.7
-)
 
 def ask_question(
     question: str,
     chat_history=None
     ):
+
+    skill = route_query(question)
+
+    if skill:
+        return skill.run(question)
 
     retriever = get_retriever()
 
