@@ -190,15 +190,15 @@ Autonomous Agent
 
 Tasks:
 
-* BaseTool abstraction
-* Tool Registry
-* DocSearchTool
-* SummaryTool Wrapper
-* ExportTool Wrapper
-* Calculator Tool
-* Web Search Tool
-* LLM-based Tool Routing
-* ReAct Runtime Loop
+* [x] BaseTool abstraction
+* [ ] Tool Registry
+* [ ] DocSearchTool
+* [ ] SummaryTool Wrapper
+* [ ] ExportTool Wrapper
+* [ ] Calculator Tool
+* [ ] Web Search Tool
+* [ ] LLM-based Tool Routing
+* [ ] ReAct Runtime Loop
 
 Expected Outcome:
 
@@ -376,7 +376,26 @@ Project paused afterwards due to final exams.
 
 ---
 
-## 2026-06-27
+## 2026-06-28
+
+Completed:
+
+* BaseTool abstraction — created `app/agent/base_tool.py`
+
+  Design decisions:
+  - BaseTool uses class attributes (`name`, `description`, `parameters`) so each Tool is self-describing to the LLM
+  - `to_openai_format()` converts Tool definition into OpenAI Function Calling format for Agent Runtime
+  - `run(**kwargs)` is the execution interface; subclasses implement actual logic
+
+  Interview value:
+  - Foundation for the entire Agent system
+  - Tangible example of "interface-based design" to discuss in interviews
+
+Current next task:
+
+Implement Tool Registry + first concrete tool (DocSearchTool).
+
+---
 
 Project resumed.
 
@@ -388,4 +407,4 @@ Milestone 1 - Agent Runtime + Tool Calling
 
 Current next task:
 
-Implement BaseTool abstraction layer.
+Implement Tool Registry + first concrete tools (DocSearchTool).
