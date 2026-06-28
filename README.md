@@ -1,158 +1,214 @@
-# Intelligent Document Assistant
+# 📄 Intelligent Document Assistant
 
-An AI-powered document assistant that enables conversational question answering over uploaded documents using Retrieval-Augmented Generation (RAG).
+<div align="center">
 
-## Features
+![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)
+![LangChain](https://img.shields.io/badge/LangChain-🦜-lightgreen)
+![OpenAI GPT-4o](https://img.shields.io/badge/GPT--4o-GitHub%20Models-green?logo=openai&logoColor=white)
+![ChromaDB](https://img.shields.io/badge/ChromaDB-FC6E6E?logo=chroma)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-yellow)
 
-* Upload PDF and Markdown documents through a web interface
-* Automatically build a vector-based knowledge base using ChromaDB
-* Perform semantic retrieval and context-aware question answering
-* Support multi-turn conversations with sliding-window memory
-* Display source citations for retrieved document chunks
-* Route user requests through a modular Skill framework
-* Generate document summaries via Summary Skill
-* Export chat history to Markdown and JSON formats
-* Interactive Streamlit-based user interface
+**An AI-powered document assistant — upload documents, ask questions, get answers with citations.**  
+_Evolving from a RAG pipeline into a full AI Agent system._
 
+</div>
 
-## Tech Stack
+---
 
-* Python
-* LangChain
-* OpenAI GPT-4o (GitHub Models)
-* ChromaDB
-* Streamlit
-* PyPDF
-* FastAPI (planned)
+## ✨ Features
 
-## Architecture
+| Category | Feature | Status |
+|----------|---------|--------|
+| 📥 **Ingestion** | PDF & Markdown document upload | ✅ |
+| 🧠 **RAG Pipeline** | Text splitting, embedding, vector storage, semantic retrieval | ✅ |
+| 💬 **Conversation** | Multi-turn chat with sliding-window memory | ✅ |
+| 🔗 **Citations** | Source tracking per retrieved chunk | ✅ |
+| 🛠️ **Skills** | Summary, Markdown export, JSON export | ✅ |
+| 🤖 **Agent Runtime** | BaseTool abstraction + ToolRegistry | ✅ |
 
-```text
-User Uploads Document
-        ↓
-Document Loader
-        ↓
-Text Splitter
-        ↓
-Embedding Model
-        ↓
-ChromaDB Vector Store
-        ↓
-Retriever
-        ↓
-Conversation Memory
-        ↓
-Skill Router
-        ↓
-LLM (GPT-4o)
-        ↓
-Answer / Summary / Export
+### 🔮 Planned
+
+- Tool-based architecture (DocSearch, Calculator, Web Search)
+- ReAct Agent reasoning loop
+- MCP (Model Context Protocol) integration
+- Hybrid search (BM25 + Vector)
+- Multi-document management
+- Workflow engine
+
+---
+
+## 🏗️ Architecture
+
+```
+         ┌──────────────────────┐
+         │      User (Web)      │
+         └──────────┬───────────┘
+                    │
+         ┌──────────▼───────────┐
+         │   Streamlit UI       │
+         │   (app_ui.py)        │
+         └──────────┬───────────┘
+                    │
+         ┌──────────▼───────────┐
+         │   Chat Module        │
+         │   (llm/chat.py)      │
+         └──────┬──────────┬────┘
+                │          │
+         ┌──────▼──┐  ┌───▼─────────┐
+         │  Skill  │  │  RAG        │
+         │  Router │  │  Retriever  │
+         └─────────┘  └───┬─────────┘
+                          │
+                  ┌───────▼────────┐
+                  │   ChromaDB     │
+                  │  (Vector DB)   │
+                  └───────┬────────┘
+                          │
+                  ┌───────▼────────┐
+                  │   GPT-4o       │
+                  │  (LLM via      │
+                  │  GitHub Models)│
+                  └───────┬────────┘
+                          │
+         ┌────────────────▼────────────────┐
+         │         Answer + Sources         │
+         └─────────────────────────────────┘
 ```
 
+### 🚧 Evolving To (Agent Architecture)
 
-## Project Structure
+```
+         ┌──────────────────────┐
+         │         User         │
+         └──────────┬───────────┘
+                    │
+         ┌──────────▼───────────┐
+         │   Agent Runtime      │
+         │   (ReAct Loop)       │
+         └──────┬──────────┬────┘
+                │          │
+         ┌──────▼──┐  ┌───▼─────────┐
+         │  LLM    │  │  Tool       │
+         │ (Brain) │  │  Registry   │
+         └─────────┘  └───┬─────────┘
+                          │
+            ┌─────────────┼─────────────┐
+            │             │             │
+         ┌──▼──┐    ┌────▼───┐   ┌────▼───┐
+         │RAG  │    │Calculat│   │Web     │
+         │Tool │    │or Tool │   │Search  │
+         └─────┘    └────────┘   └────────┘
+```
 
-```text
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Language** | Python 3.12 |
+| **LLM** | OpenAI GPT-4o (via GitHub Models) |
+| **Framework** | LangChain |
+| **Vector DB** | ChromaDB |
+| **Embedding** | text-embedding-3-small |
+| **UI** | Streamlit |
+| **PDF** | PyPDF |
+
+---
+
+## 📁 Project Structure
+
+```
 intelligent-document-assistant/
 ├── app/
-│   ├── __init__.py
-│   │
-│   ├── llm/
-│   │   ├── __init__.py
-│   │   ├── model.py
-│   │   ├── prompt.py
-│   │   └── chat.py
-│   │
-│   ├── rag/
-│   │   ├── __init__.py
-│   │   ├── loader.py
-│   │   ├── splitter.py
-│   │   ├── embedding.py
-│   │   ├── vector_store.py
-│   │   └── retriever.py
-│   │
-│   ├── skills/
-│   │   ├── __init__.py
-│   │   ├── base.py
-│   │   ├── router.py
-│   │   ├── summary_skill.py
-│   │   └── export_skill.py
-│
-├── data/
-│   ├── docs/
-│   └── vector_db/
-│
-├── outputs/
-│
-├── app_ui.py
-├── requirements.txt
-├── .gitignore
-└── README.md
+│   ├── agent/            # Agent Runtime (evolving)
+│   │   ├── base_tool.py  #   - BaseTool abstraction
+│   │   ├── registry.py   #   - Tool Registry
+│   │   └── tools/        #   - Concrete tools (planned)
+│   ├── llm/              # LLM setup, prompts, chat logic
+│   ├── rag/              # RAG pipeline (loader, splitter, retriever, vector store)
+│   └── skills/           # Skill framework (summary, export)
+├── data/                 # User docs & vector DB (gitignored)
+├── outputs/              # Generated exports (gitignored)
+├── .env                  # API Keys (gitignored)
+├── app_ui.py             # Streamlit entry point
+├── CLAUDE.md             # AI assistant behavior rules
+├── DEVELOPMENT_LOG.md    # Development history & roadmap
+└── README.md             # This file
 ```
 
+---
 
+## 🚀 Getting Started
 
-## Getting Started
+### Prerequisites
 
-### Clone the Repository
+- Python 3.12
+- GitHub Models access (or OpenAI API key)
+
+### Setup
 
 ```bash
-git clone <repository-url>
+# 1. Clone
+git clone https://github.com/your-username/intelligent-document-assistant.git
 cd intelligent-document-assistant
-```
 
-### Create Virtual Environment
-
-```bash
+# 2. Create virtual environment
 conda create -n rag_env python=3.12
 conda activate rag_env
-```
 
-### Install Dependencies
-
-```bash
+# 3. Install dependencies
 pip install -r requirements.txt
-```
 
-### Configure Environment Variables
+# 4. Configure environment
+# Create .env file:
+#   OPENAI_API_KEY=your_api_key
+#   OPENAI_API_BASE=https://models.github.ai/inference
 
-Create a `.env` file:
-
-```env
-OPENAI_API_KEY=your_api_key
-OPENAI_API_BASE=https://models.github.ai/inference
-```
-
-### Run the Application
-
-```bash
+# 5. Run
 streamlit run app_ui.py
 ```
 
-## Current Status
+### Usage
 
-### Completed
+1. **Upload** a PDF or Markdown document
+2. **Build** the knowledge base (one click)
+3. **Ask** questions about the document
+4. **View** answers with source citations
+5. **Export** chat history (Markdown / JSON)
 
-* PDF and Markdown document ingestion
-* Automated knowledge base construction with ChromaDB
-* Semantic retrieval and context-aware question answering
-* Multi-turn conversation memory using sliding-window context management
-* Source citation support for retrieved document chunks
-* Modular Skill framework with dynamic query routing
-* Document summarization capability via Summary Skill
-* One-click export of chat history to Markdown and JSON formats
-* Interactive Streamlit-based user interface
+---
 
-### Planned Improvements
+## 📖 Documentation
 
-* LLM-based Skill Routing
-* Workflow Engine for Multi-Step Task Execution
-* Tool Calling Integration
-* MCP (Model Context Protocol) Support
-* Multi-Document Knowledge Base Management
-* Hybrid Search and RAG Optimization (RRF / GraphRAG)
-* Agent Runtime Architecture
+| File | Purpose |
+|------|---------|
+| `README.md` | Project overview & setup |
+| `DEVELOPMENT_LOG.md` | Progress tracking & roadmap |
+| `CLAUDE.md` | AI assistant development rules |
 
-## Author
+---
+
+## 🧪 Planned Milestones
+
+```
+Milestone 1: Agent Runtime + Tool Calling  ◀── Current
+Milestone 2: MCP Integration
+Milestone 3: Hybrid Search & RAG Optimization
+Milestone 4: Multi-Document Knowledge Base
+Milestone 5: Workflow Engine
+Milestone 6: Backend Separation (FastAPI)
+```
+
+---
+
+## 📝 License
+
+MIT
+
+---
+
+## 👤 Author
 
 Developed as a personal learning project for exploring RAG systems, AI Agents, and LLM application development.

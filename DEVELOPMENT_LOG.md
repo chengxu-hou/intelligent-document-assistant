@@ -1,5 +1,3 @@
-# DEVELOPMENT_LOG.md
-
 # Intelligent Document Assistant — Development Log
 
 Last Updated: 2026-06-28
@@ -61,6 +59,11 @@ while maintaining backward compatibility with the existing architecture.
 
 - Source Citation Display
 
+### Agent Framework
+
+- BaseTool abstraction
+- ToolRegistry
+
 ---
 
 # Current Architecture
@@ -111,7 +114,7 @@ Autonomous Agent
 Tasks:
 
 - [x] BaseTool abstraction
-- [ ] Tool Registry
+- [x] Tool Registry
 - [ ] DocSearchTool
 - [ ] SummaryTool Wrapper
 - [ ] ExportTool Wrapper
@@ -240,7 +243,7 @@ Project paused afterwards due to final exams.
 
 Completed:
 
-- BaseTool abstraction — created `app/agent/base_tool.py`
+- **BaseTool abstraction** — created `app/agent/base_tool.py`
 
   Design decisions:
   - BaseTool uses class attributes (`name`, `description`, `parameters`) so each Tool is self-describing to the LLM
@@ -251,13 +254,26 @@ Completed:
   - Foundation for the entire Agent system
   - Tangible example of "interface-based design" to discuss in interviews
 
-- Restructured project documentation:
+- **Restructured project documentation:**
   - Created `CLAUDE.md` — AI assistant behavior rules, privacy, git, development workflow, teaching mode
   - Migrated behavioral rules out of `DEVELOPMENT_LOG.md` into `CLAUDE.md`
   - Kept `DEVELOPMENT_LOG.md` as pure development log + roadmap
   - Kept `README.md` as project overview
   - No business code was modified
 
+- **ToolRegistry** — created `app/agent/registry.py`
+
+  Design decisions:
+  - Centralized registry manages all tool instances via `register()` / `execute()` / `get_openai_tools()`
+  - Global singleton `global_registry` for app-wide use; standalone `ToolRegistry()` for testing
+  - `get_openai_tools()` converts all registered tools to OpenAI Function Calling format in one call
+  - New tools extend via registration, not modification (Open/Closed principle)
+
+  Interview value:
+  - Centralized Tool Management pattern
+  - Open/Closed principle in practice
+  - Decoupling LLM tool selection from tool execution
+
 Current next task:
 
-Implement Tool Registry + first concrete tool (DocSearchTool).
+Implement first concrete tool — DocSearchTool.
