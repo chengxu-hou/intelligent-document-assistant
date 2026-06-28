@@ -7,7 +7,6 @@
 ![OpenAI GPT-4o](https://img.shields.io/badge/GPT--4o-GitHub%20Models-green?logo=openai&logoColor=white)
 ![ChromaDB](https://img.shields.io/badge/ChromaDB-FC6E6E?logo=chroma)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-yellow)
 
 **An AI-powered document assistant — upload documents, ask questions, get answers with citations.**  
 _Evolving from a RAG pipeline into a full AI Agent system._
@@ -200,12 +199,6 @@ Milestone 4: Multi-Document Knowledge Base
 Milestone 5: Workflow Engine
 Milestone 6: Backend Separation (FastAPI)
 ```
-
----
-
-## 📝 License
-
-MIT
 
 ---
 
