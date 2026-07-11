@@ -4,7 +4,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)
 ![LangChain](https://img.shields.io/badge/LangChain-🦜-lightgreen)
-![OpenAI GPT-4o](https://img.shields.io/badge/GPT--4o-GitHub%20Models-green?logo=openai&logoColor=white)
+![LLM](https://img.shields.io/badge/LLM-OpenAI%20%7C%20Any%20LLM-green)
 ![ChromaDB](https://img.shields.io/badge/ChromaDB-FC6E6E?logo=chroma)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
 
@@ -107,7 +107,7 @@ _Evolving from a RAG pipeline into a full AI Agent system._
 | Layer | Technology |
 |-------|-----------|
 | **Language** | Python 3.12 |
-| **LLM** | OpenAI GPT-4o (via GitHub Models) |
+| **LLM** | OpenAI (extensible to other LLMs via LangChain) |
 | **Framework** | LangChain |
 | **Vector DB** | ChromaDB |
 | **Embedding** | text-embedding-3-small |
