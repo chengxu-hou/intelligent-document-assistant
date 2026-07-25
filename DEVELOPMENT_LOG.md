@@ -1,6 +1,6 @@
 # Intelligent Document Assistant — Development Log
 
-Last Updated: 2026-06-28
+Last Updated: 2026-07-25
 
 ---
 
@@ -115,10 +115,10 @@ Tasks:
 
 - [x] BaseTool abstraction
 - [x] Tool Registry
-- [ ] DocSearchTool
-- [ ] SummaryTool Wrapper
+- [x] DocSearchTool
+- [x] SummaryTool Wrapper
+- [x] Calculator Tool
 - [ ] ExportTool Wrapper
-- [ ] Calculator Tool
 - [ ] Web Search Tool
 - [ ] LLM-based Tool Routing
 - [ ] ReAct Runtime Loop
@@ -239,7 +239,45 @@ Project paused afterwards due to final exams.
 
 ---
 
-## 2026-06-28
+## 2026-07-25
+
+Completed:
+
+- **DocSearchTool** — created `app/agent/tools/doc_search.py`
+
+  Design decisions:
+  - First concrete Agent Tool, wraps `app.rag.retriever.get_retriever()` into `BaseTool`
+  - Accepts `query` parameter, returns structured `[{content, source, ?page}]` results
+  - Error handling: empty knowledge base returns `[]` instead of crashing, so LLM can respond gracefully
+  - Created `app/agent/tools/` package as the home for all concrete tools
+
+  Interview value:
+  - Concrete example of "wrapping existing logic as a tool" for Agent Runtime
+  - Demonstrates error handling strategy in tool design
+
+- **SummaryTool** — created `app/agent/tools/summary_tool.py`
+
+  Design decisions:
+  - Wraps existing `SummarySkill` without duplicating its logic
+  - Provides LLM with a "summarize" capability distinct from "search"
+  - Demonstrates Tool-as-Adapter pattern: existing Skill → Agent Tool
+
+  Interview value:
+  - Wrapping pattern — reuse existing modules, don't rewrite
+  - DocSearch vs Summary: two tools serving different needs, LLM chooses
+
+- **CalculatorTool** — created `app/agent/tools/calculator_tool.py`
+
+  Design decisions:
+  - Uses `ast.parse` instead of `eval()` for safe expression evaluation
+  - Whitelist-based: only allows basic arithmetic operators and math functions (sqrt, sin, cos, log, etc.)
+  - Supports constants `pi` and `e` for mathematical expressions
+  - Zero external dependencies — purely self-contained tool
+
+  Interview value:
+  - "Tokenizer is not a calculator" — why LLMs need computation tools
+  - Security: AST-based evaluation vs dangerous eval() — real interview topic
+  - Demonstrates tool diversity beyond RAG (search + summary + calculator)
 
 Completed:
 
@@ -276,4 +314,4 @@ Completed:
 
 Current next task:
 
-Implement first concrete tool — DocSearchTool.
+Implement ExportTool or Web Search Tool, then proceed to LLM-based Tool Routing and ReAct Runtime Loop.

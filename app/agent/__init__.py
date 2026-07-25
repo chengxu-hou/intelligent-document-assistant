@@ -13,4 +13,4 @@ Agent 模块 — 提供 Agent Runtime 和 Tool 系统
 
 from app.agent.base_tool import BaseTool
 from app.agent.registry import ToolRegistry, global_registry
-from app.agent.tools import DocSearchTool, SummaryTool
+from app.agent.tools import CalculatorTool, DocSearchTool, SummaryTool

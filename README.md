@@ -25,10 +25,11 @@ _Evolving from a RAG pipeline into a full AI Agent system._
 | 🔗 **Citations** | Source tracking per retrieved chunk | ✅ |
 | 🛠️ **Skills** | Summary, Markdown export, JSON export | ✅ |
 | 🤖 **Agent Runtime** | BaseTool abstraction + ToolRegistry | ✅ |
+| 🔧 **Agent Tools** | DocSearch, Summary, Calculator | ✅ |
 
 ### 🔮 Planned
 
-- Tool-based architecture (DocSearch, Calculator, Web Search)
+- Export Tool, Web Search Tool
 - ReAct Agent reasoning loop
 - MCP (Model Context Protocol) integration
 - Hybrid search (BM25 + Vector)
