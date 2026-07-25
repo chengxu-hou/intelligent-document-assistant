@@ -6,5 +6,6 @@ Agent 内置工具包
 """
 
 from app.agent.tools.doc_search import DocSearchTool
+from app.agent.tools.summary_tool import SummaryTool
 
-__all__ = ["DocSearchTool"]
+__all__ = ["DocSearchTool", "SummaryTool"]
