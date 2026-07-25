@@ -1,0 +1,10 @@
+"""
+Agent 内置工具包
+
+通过 tools 包统一管理所有 Agent Tool 的导入，
+新增工具时在此文件导出即可。
+"""
+
+from app.agent.tools.doc_search import DocSearchTool
+
+__all__ = ["DocSearchTool"]
