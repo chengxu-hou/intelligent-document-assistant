@@ -7,6 +7,7 @@ Agent 内置工具包
 
 from app.agent.tools.calculator_tool import CalculatorTool
 from app.agent.tools.doc_search import DocSearchTool
+from app.agent.tools.export_tool import ExportTool
 from app.agent.tools.summary_tool import SummaryTool
 
-__all__ = ["CalculatorTool", "DocSearchTool", "SummaryTool"]
+__all__ = ["CalculatorTool", "DocSearchTool", "ExportTool", "SummaryTool"]
