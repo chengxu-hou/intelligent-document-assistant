@@ -55,7 +55,7 @@ _Evolving from a RAG pipeline into a full AI Agent system._
          │   (llm/chat.py)      │
          └──────┬──────────┬────┘
                 │          │
-         ┌──────▼──┐  ┌───▼─────────┐
+         ┌──────▼──┐  ┌────▼────────┐
          │  Skill  │  │  RAG        │
          │  Router │  │  Retriever  │
          └─────────┘  └───┬─────────┘
@@ -72,7 +72,7 @@ _Evolving from a RAG pipeline into a full AI Agent system._
                   └───────┬────────┘
                           │
          ┌────────────────▼────────────────┐
-         │         Answer + Sources         │
+         │         Answer + Sources        │
          └─────────────────────────────────┘
 ```
 
@@ -88,14 +88,14 @@ _Evolving from a RAG pipeline into a full AI Agent system._
          │   (ReAct Loop)       │
          └──────┬──────────┬────┘
                 │          │
-         ┌──────▼──┐  ┌───▼─────────┐
+         ┌──────▼──┐  ┌────▼────────┐
          │  LLM    │  │  Tool       │
          │ (Brain) │  │  Registry   │
          └─────────┘  └───┬─────────┘
                           │
             ┌─────────────┼─────────────┐
             │             │             │
-         ┌──▼──┐    ┌────▼───┐   ┌────▼───┐
+         ┌──▼──┐    ┌─────▼──┐   ┌──────▼─┐
          │RAG  │    │Calculat│   │Web     │
          │Tool │    │or Tool │   │Search  │
          └─────┘    └────────┘   └────────┘
