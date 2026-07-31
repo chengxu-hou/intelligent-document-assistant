@@ -9,5 +9,6 @@ from app.agent.tools.calculator_tool import CalculatorTool
 from app.agent.tools.doc_search import DocSearchTool
 from app.agent.tools.export_tool import ExportTool
 from app.agent.tools.summary_tool import SummaryTool
+from app.agent.tools.web_search_tool import WebSearchTool
 
-__all__ = ["CalculatorTool", "DocSearchTool", "ExportTool", "SummaryTool"]
+__all__ = ["CalculatorTool", "DocSearchTool", "ExportTool", "SummaryTool", "WebSearchTool"]
