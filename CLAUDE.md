@@ -4,7 +4,7 @@
 
 A RAG-based document question-answering system, gradually evolving into an AI Agent system.
 
-**Current Phase:** Milestone 1 — Agent Runtime + Tool Calling
+**Current Phase:** Milestone 1 — Agent Runtime + Tool Calling (ReAct Runtime Loop in progress)
 
 ## Before You Begin
 

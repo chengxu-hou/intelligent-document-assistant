@@ -1,6 +1,6 @@
 # Intelligent Document Assistant — Development Log
 
-Last Updated: 2026-07-25
+Last Updated: 2026-07-31
 
 ---
 
@@ -118,9 +118,9 @@ Tasks:
 - [x] DocSearchTool
 - [x] SummaryTool Wrapper
 - [x] Calculator Tool
-- [ ] ExportTool Wrapper
-- [ ] Web Search Tool
-- [ ] LLM-based Tool Routing
+- [x] ExportTool Wrapper
+- [x] Web Search Tool
+- [x] LLM-based Tool Routing
 - [ ] ReAct Runtime Loop
 
 Expected Outcome:
@@ -312,6 +312,48 @@ Completed:
   - Open/Closed principle in practice
   - Decoupling LLM tool selection from tool execution
 
+## 2026-07-31
+
+Completed:
+
+- **ExportTool** — created `app/agent/tools/export_tool.py`
+
+  Design decisions:
+  - Same Tool-as-Adapter pattern as SummaryTool: wraps existing `ExportSkill`, reuse don't rewrite
+  - Key design problem: the LLM cannot supply full chat history, so `export_type` comes from the LLM while `chat_history` is injected by the Agent Runtime (or supplied at construction as fallback)
+  - `enum` constraint on `export_type` guides the LLM to valid formats
+
+  Interview value:
+  - How to design a tool whose arguments the LLM cannot fully provide — runtime context injection
+
+- **WebSearchTool** — created `app/agent/tools/web_search_tool.py`
+
+  Design decisions:
+  - Uses DuckDuckGo `ddgs` library — free, no API key needed (added to requirements.txt)
+  - Returns structured `[{title, link, snippet}]` so the LLM can judge source credibility itself
+  - Failure returns an error string as Observation instead of raising — consistent tool-failure handling
+  - Lazy-imports ddgs so the agent package imports even without the dependency installed
+
+  Interview value:
+  - Tool diversity beyond RAG: web search vs document retrieval, and when to use which
+  - Free search options for learning projects vs Tavily/SerpAPI in production
+
+- **LLM-based Tool Routing** — created `app/agent/routing.py`
+
+  Design decisions:
+  - `route_with_llm()`: single-turn tool routing — LLM sees all tool schemas with `tool_choice="auto"`, decides whether to call a tool, which one, and with what args
+  - Two LLM calls: tool decision → execute → answer synthesis from the Observation (exactly one ReAct iteration, stepping stone to the runtime loop)
+  - Correct OpenAI protocol: AIMessage carrying tool_calls, then ToolMessage per call with matching tool_call_id
+  - Found and fixed a real gap: `global_registry` was never populated — added `register_builtin_tools()` in `app/agent/tools/__init__.py` as the startup registration entry point
+  - `AGENT_SYSTEM_PROMPT` and helpers are exported for reuse by the ReAct runtime
+
+  Interview value:
+  - Function Calling round trip: schema → LLM → tool_calls → execute → observation → answer
+  - `tool_choice="auto"` vs forcing a tool
+  - The registry bootstrap problem — who registers the tools?
+
+Note: GitHub Models entered its scheduled retirement brownout window today (HTTP 410, temporary). Routing logic was verified with a mock LLM instead; real API verification is pending along with the ReAct Runtime Loop.
+
 Current next task:
 
-Implement ExportTool or Web Search Tool, then proceed to LLM-based Tool Routing and ReAct Runtime Loop.
+Implement ReAct Runtime Loop (`app/agent/agent_runtime.py`), then Milestone 1 is complete.

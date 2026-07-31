@@ -24,13 +24,13 @@ _Evolving from a RAG pipeline into a full AI Agent system._
 | 💬 **Conversation** | Multi-turn chat with sliding-window memory | ✅ |
 | 🔗 **Citations** | Source tracking per retrieved chunk | ✅ |
 | 🛠️ **Skills** | Summary, Markdown export, JSON export | ✅ |
-| 🤖 **Agent Runtime** | BaseTool abstraction + ToolRegistry | ✅ |
-| 🔧 **Agent Tools** | DocSearch, Summary, Calculator | ✅ |
+| 🤖 **Agent Runtime** | BaseTool abstraction + ToolRegistry + LLM Tool Routing | ✅ |
+| 🔧 **Agent Tools** | DocSearch, Summary, Calculator, Export, Web Search | ✅ |
+| 🔁 **ReAct Loop** | Thought → Action → Observation → Final Answer | 🚧 |
 
 ### 🔮 Planned
 
-- Export Tool, Web Search Tool
-- ReAct Agent reasoning loop
+- ReAct Agent reasoning loop (in progress)
 - MCP (Model Context Protocol) integration
 - Hybrid search (BM25 + Vector)
 - Multi-document management
@@ -125,7 +125,8 @@ intelligent-document-assistant/
 │   ├── agent/            # Agent Runtime (evolving)
 │   │   ├── base_tool.py  #   - BaseTool abstraction
 │   │   ├── registry.py   #   - Tool Registry
-│   │   └── tools/        #   - Concrete tools (planned)
+│   │   ├── routing.py    #   - LLM-based tool routing
+│   │   └── tools/        #   - Concrete tools (5 built-in)
 │   ├── llm/              # LLM setup, prompts, chat logic
 │   ├── rag/              # RAG pipeline (loader, splitter, retriever, vector store)
 │   └── skills/           # Skill framework (summary, export)
