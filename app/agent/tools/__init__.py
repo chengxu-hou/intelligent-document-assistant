@@ -36,7 +36,10 @@ def register_builtin_tools(registry: ToolRegistry = None) -> ToolRegistry:
     返回:
         ToolRegistry: 注册完成后的 Registry
     """
-    registry = registry or global_registry
+    # 注意: 不能用 `registry or global_registry`
+    # ToolRegistry 定义了 __len__，空注册表 bool() 为 False，
+    # 会导致传入的独立实例被丢弃、误用全局单例（重复注册冲突）
+    registry = registry if registry is not None else global_registry
 
     # 内置工具列表 — 新增工具时在此追加
     builtin_tools = [
