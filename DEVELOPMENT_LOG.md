@@ -1,6 +1,6 @@
 # Intelligent Document Assistant — Development Log
 
-Last Updated: 2026-07-31
+Last Updated: 2026-08-03
 
 ---
 
@@ -121,7 +121,7 @@ Tasks:
 - [x] ExportTool Wrapper
 - [x] Web Search Tool
 - [x] LLM-based Tool Routing
-- [ ] ReAct Runtime Loop
+- [x] ReAct Runtime Loop
 
 Expected Outcome:
 
@@ -354,6 +354,41 @@ Completed:
 
 Note: GitHub Models entered its scheduled retirement brownout window today (HTTP 410, temporary). Routing logic was verified with a mock LLM instead; real API verification is pending along with the ReAct Runtime Loop.
 
-Current next task:
+## 2026-08-03
 
-Implement ReAct Runtime Loop (`app/agent/agent_runtime.py`), then Milestone 1 is complete.
+Completed:
+
+- **ReActAgentRuntime** — created `app/agent/agent_runtime.py` + `tests/test_agent_runtime.py`
+
+  **Milestone 1 is now complete.** The project is officially an Agent system: LLM 自主决策 → 循环调用工具 → 观察结果 → 最终答案。
+
+  Design decisions:
+  - **双终止条件防无限循环** — 正常终止:LLM 响应不含 `tool_calls` 即最终答案;兜底终止:达到 `max_iterations`(默认 5)后追加提示强制 LLM 基于已有 Observation 总结(最后一次调用不带 tools,保证输出文本)。这是 ReAct 面试必问的防失控机制
+  - **消息协议** — 沿用 routing.py 验证过的 OpenAI 协议:带 `tool_calls` 的 AIMessage 原样追加,每个 call 一条 `tool_call_id` 匹配的 ToolMessage
+  - **运行时上下文注入** — 解决 ExportTool 遗留问题:`chat_history` 由 Runtime 在每次 `run()` 时注入(LLM 参数优先),LLM 无需也无法提供完整历史
+  - **工具失败容错** — 错误字符串作为 Observation 回传,循环不中断,由 LLM 决定重试/换工具/直接答复
+  - **依赖注入便于测试** — `llm` 与 `registry` 均可注入,测试用 mock LLM 离线可复现
+  - **修复 register_builtin_tools 隐藏 bug** — `registry or global_registry` 中 `ToolRegistry` 定义了 `__len__`,空实例 bool() 为 False,导致传入的独立注册表被丢弃、误用全局单例(重复注册冲突)。改用 `is None` 判断
+  - **修复 routing.py 隐患** — `_parse_args` 失败时 `args` 变量未初始化会 NameError;runtime 中 args 默认 `{}`
+
+  Testing:
+  - 5 个单元测试全部通过(mock LLM,无需真实 API):多轮循环、消息协议、max_iterations 截断、工具失败容错、chat_history 注入
+  - 运行: `python -m unittest tests.test_agent_runtime -v`
+
+  Interview value:
+  - ReAct 循环的完整实现与终止条件设计
+  - Function Calling 消息协议(tool_call_id 匹配)的实际踩坑
+  - 依赖注入如何让 Agent Runtime 可测试
+  - 定义了 `__len__` 的对象 truthiness 变化导致的 `or` 短路陷阱
+
+  Note: GitHub Models 仍处于退休宽限期(HTTP 410),真实 API 验证延后;循环逻辑已通过 mock LLM 完整验证。
+
+## Next Task
+
+Milestone 2: MCP Integration
+
+- MCP Client
+- MCP Protocol Layer
+- MCP Tool Provider
+
+Expected Outcome: External MCP tools become available inside Agent Runtime.

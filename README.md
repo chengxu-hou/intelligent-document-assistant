@@ -26,11 +26,10 @@ _Evolving from a RAG pipeline into a full AI Agent system._
 | 🛠️ **Skills** | Summary, Markdown export, JSON export | ✅ |
 | 🤖 **Agent Runtime** | BaseTool abstraction + ToolRegistry + LLM Tool Routing | ✅ |
 | 🔧 **Agent Tools** | DocSearch, Summary, Calculator, Export, Web Search | ✅ |
-| 🔁 **ReAct Loop** | Thought → Action → Observation → Final Answer | 🚧 |
+| 🔁 **ReAct Loop** | Thought → Action → Observation → Final Answer | ✅ |
 
 ### 🔮 Planned
 
-- ReAct Agent reasoning loop (in progress)
 - MCP (Model Context Protocol) integration
 - Hybrid search (BM25 + Vector)
 - Multi-document management
@@ -76,7 +75,7 @@ _Evolving from a RAG pipeline into a full AI Agent system._
          └─────────────────────────────────┘
 ```
 
-### 🚧 Evolving To (Agent Architecture)
+### ✅ Agent Architecture (Milestone 1)
 
 ```
          ┌──────────────────────┐
@@ -194,8 +193,8 @@ streamlit run app_ui.py
 ## 🧪 Planned Milestones
 
 ```
-Milestone 1: Agent Runtime + Tool Calling  ◀── Current
-Milestone 2: MCP Integration
+Milestone 1: Agent Runtime + Tool Calling  ✅
+Milestone 2: MCP Integration               ◀── Current
 Milestone 3: Hybrid Search & RAG Optimization
 Milestone 4: Multi-Document Knowledge Base
 Milestone 5: Workflow Engine
