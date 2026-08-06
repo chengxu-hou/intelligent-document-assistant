@@ -1,6 +1,6 @@
 # Intelligent Document Assistant — Development Log
 
-Last Updated: 2026-08-03
+Last Updated: 2026-08-06
 
 ---
 
@@ -64,6 +64,12 @@ while maintaining backward compatibility with the existing architecture.
 - BaseTool abstraction
 - ToolRegistry
 
+### MCP Integration
+
+- MCP Protocol Layer(JSON-RPC 2.0 消息 + stdio transport,零依赖)
+- MCP Client(initialize 握手 / tools/list / tools/call / 生命周期管理)
+- MCP Tool Provider(远端工具 → 动态 BaseTool 适配 → ToolRegistry 批量注册)
+
 ---
 
 # Current Architecture
@@ -84,14 +90,14 @@ GPT-4o
 Answer
 ```
 
-Current architecture is still a linear RAG pipeline.
+Milestone 1 added the Agent layer (ReAct Runtime + Tool Registry + 5 built-in tools);
+Milestone 2 added the MCP layer (external MCP servers' tools become available inside the Agent Runtime).
 
-Missing:
+Still missing:
 
 - Planning
-- Tool Selection
-- Agent Reasoning Loop
-- Runtime Layer
+- MCP server 与真实环境联调验证(UI 配置入口)
+- Hybrid search
 
 ---
 
@@ -147,13 +153,16 @@ MCP Integration
 
 Tasks:
 
-- MCP Client
-- MCP Protocol Layer
-- MCP Tool Provider
+- [x] MCP Protocol Layer
+- [x] MCP Client
+- [x] MCP Tool Provider
 
 Expected Outcome:
 
 External MCP tools become available inside Agent Runtime.
+
+✅ Milestone 2 核心代码完成(2026-08-06),测试全部通过。
+待办:与真实 MCP server(如 npx 启动的官方 server)联调、UI 接入。
 
 ---
 
@@ -383,12 +392,52 @@ Completed:
 
   Note: GitHub Models 仍处于退休宽限期(HTTP 410),真实 API 验证延后;循环逻辑已通过 mock LLM 完整验证。
 
+## 2026-08-06
+
+Completed (Milestone 2 — MCP Integration, core code):
+
+- **MCP Protocol Layer** — created `app/agent/mcp/protocol.py`
+
+  Design decisions:
+  - 手写零依赖协议层(仅标准库 subprocess/threading/queue),不用官方 mcp SDK —— 学习项目目标是讲清协议本身: MCP 基于 JSON-RPC 2.0,stdio transport 就是"每行一个 JSON 消息"
+  - `MCPSession` 管理子进程生命周期: reader 线程持续读 stdout 放入 inbox 队列,`request()` 按自增 id 匹配响应(丢弃通知与过期响应),`notify()` 单向发送
+  - MCP stdio 与 LSP 的帧格式差异: LSP 用 Content-Length 头,MCP 用换行分隔
+  - 两类错误区分: 协议错误 `MCPProtocolError`(JSON-RPC error)、连接错误 `MCPConnectionError`(超时/进程退出)
+
+  Interview value:
+  - "MCP 底层协议是什么?" → JSON-RPC 2.0 + stdio 逐行 JSON
+  - 请求-响应 id 匹配、通知与请求的区别
+  - 为什么 MCP 比 Function Calling 更通用(协议标准化 vs 厂商私有格式)
+
+- **MCP Client** — created `app/agent/mcp/client.py` + `tests/test_mcp_client.py`
+
+  Design decisions:
+  - 完整握手流程: initialize 请求(携带 clientInfo/协议版本) → 校验响应(serverInfo/protocolVersion) → notifications/initialized 通知 → 缓存 tools/list
+  - `call_tool()` 错误分层: isError=true 返回错误文本(Agent 作为 Observation 决策),JSON-RPC error 抛协议异常 —— 与项目工具失败容错惯例一致
+  - 上下文管理器支持,测试内嵌 mock MCP server 子进程(`python -c` + buffer 读写绕过 Windows 编码问题),离线可复现
+
+  Testing:
+  - 7 个单元测试全部通过(握手 / tools/list / 调用成功 / isError / 协议错误 / 连接失败 / 关闭后调用)
+
+- **MCP Tool Provider** — created `app/agent/mcp/tool_provider.py` + `tests/test_mcp_tool_provider.py`
+
+  Design decisions:
+  - 远端工具 {name, description, inputSchema} 与 BaseTool 三件套天然同构,`type()` 动态生成 BaseTool 子类,run() 闭包转发 tools/call —— Agent Runtime / Registry / LLM 零改动(开闭原则)
+  - inputSchema 直接映射为 parameters(都是 JSON Schema),无需转换
+  - 命名冲突显式报错,`prefix` 参数可规避;复用 registry 的 `is None` 判断(避开 __len__ truthiness 陷阱)
+
+  Testing:
+  - 7 个单元测试全部通过,含端到端验证: ReAct Runtime 通过 MCP 工具完成多步推理(mock LLM)
+
+Note: GitHub Models 仍处于退休宽限期(HTTP 410),真实 API 验证延后;MCP 与真实 server 联调、UI 接入亦待后续。
+
 ## Next Task
 
-Milestone 2: MCP Integration
+Milestone 3: Hybrid Search & RAG Optimization
 
-- MCP Client
-- MCP Protocol Layer
-- MCP Tool Provider
+- BM25 Retrieval
+- Hybrid Retrieval
+- RRF Fusion
+- Optional GraphRAG Exploration
 
-Expected Outcome: External MCP tools become available inside Agent Runtime.
+Expected Outcome: Improved retrieval quality.

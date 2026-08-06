@@ -4,7 +4,7 @@
 
 A RAG-based document question-answering system, gradually evolving into an AI Agent system.
 
-**Current Phase:** Milestone 1 — Agent Runtime + Tool Calling ✅ (next: Milestone 2 — MCP Integration)
+**Current Phase:** Milestone 2 — MCP Integration ✅ (next: Milestone 3 — Hybrid Search & RAG Optimization)
 
 ## Before You Begin
 
@@ -140,7 +140,7 @@ Every implementation must cover these four dimensions:
 
 ### Explicit Non-Priorities
 
-Before Milestone 1 (Agent Runtime + Tool Calling) is complete, **do not** prioritize:
+Before Milestone 3 (Hybrid Search & RAG Optimization) is complete, **do not** prioritize:
 
 - ❌ FastAPI backend migration
 - ❌ LangGraph migration

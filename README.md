@@ -27,10 +27,10 @@ _Evolving from a RAG pipeline into a full AI Agent system._
 | 🤖 **Agent Runtime** | BaseTool abstraction + ToolRegistry + LLM Tool Routing | ✅ |
 | 🔧 **Agent Tools** | DocSearch, Summary, Calculator, Export, Web Search | ✅ |
 | 🔁 **ReAct Loop** | Thought → Action → Observation → Final Answer | ✅ |
+| 🔌 **MCP Integration** | MCP Client + Protocol Layer + Tool Provider (stdio, JSON-RPC 2.0) | ✅ |
 
 ### 🔮 Planned
 
-- MCP (Model Context Protocol) integration
 - Hybrid search (BM25 + Vector)
 - Multi-document management
 - Workflow engine
@@ -125,7 +125,8 @@ intelligent-document-assistant/
 │   │   ├── base_tool.py  #   - BaseTool abstraction
 │   │   ├── registry.py   #   - Tool Registry
 │   │   ├── routing.py    #   - LLM-based tool routing
-│   │   └── tools/        #   - Concrete tools (5 built-in)
+│   │   ├── tools/        #   - Concrete tools (5 built-in)
+│   │   └── mcp/          #   - MCP client, protocol layer, tool provider
 │   ├── llm/              # LLM setup, prompts, chat logic
 │   ├── rag/              # RAG pipeline (loader, splitter, retriever, vector store)
 │   └── skills/           # Skill framework (summary, export)
@@ -194,8 +195,8 @@ streamlit run app_ui.py
 
 ```
 Milestone 1: Agent Runtime + Tool Calling  ✅
-Milestone 2: MCP Integration               ◀── Current
-Milestone 3: Hybrid Search & RAG Optimization
+Milestone 2: MCP Integration               ✅
+Milestone 3: Hybrid Search & RAG Optimization  ◀── Current
 Milestone 4: Multi-Document Knowledge Base
 Milestone 5: Workflow Engine
 Milestone 6: Backend Separation (FastAPI)
