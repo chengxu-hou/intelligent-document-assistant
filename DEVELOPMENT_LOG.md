@@ -1,6 +1,6 @@
 # Intelligent Document Assistant — Development Log
 
-Last Updated: 2026-08-06
+Last Updated: 2026-08-10
 
 ---
 
@@ -69,6 +69,10 @@ while maintaining backward compatibility with the existing architecture.
 - MCP Protocol Layer(JSON-RPC 2.0 消息 + stdio transport,零依赖)
 - MCP Client(initialize 握手 / tools/list / tools/call / 生命周期管理)
 - MCP Tool Provider(远端工具 → 动态 BaseTool 适配 → ToolRegistry 批量注册)
+
+### Hybrid Search(Milestone 3,开发中)
+
+- BM25 检索核心(手写公式 + 中英文分词,零依赖)
 
 ---
 
@@ -172,10 +176,11 @@ Hybrid Search & RAG Optimization
 
 Tasks:
 
-- BM25 Retrieval
-- Hybrid Retrieval
-- RRF Fusion
-- Optional GraphRAG Exploration
+- [x] BM25 Retrieval(核心算法,2026-08-10)
+- [ ] BM25 索引构建(与向量库打通)
+- [ ] Hybrid Retrieval
+- [ ] RRF Fusion
+- [ ] Optional GraphRAG Exploration
 
 Expected Outcome:
 
@@ -431,11 +436,33 @@ Completed (Milestone 2 — MCP Integration, core code):
 
 Note: GitHub Models 仍处于退休宽限期(HTTP 410),真实 API 验证延后;MCP 与真实 server 联调、UI 接入亦待后续。
 
+## 2026-08-10
+
+Completed (Milestone 3 — Commit 1/7):
+
+- **BM25 检索核心** — created `app/rag/bm25_retriever.py` + `tests/test_bm25_retriever.py`
+
+  Design decisions:
+  - 手写 BM25 而非引入 rank_bm25 库 —— 学习项目目标是讲清公式本身(IDF / k1 词频饱和 / b 长度归一化),实现仅标准库,零依赖
+  - Robertson-Sparck Jones 平滑 IDF `ln(1 + (N - df + 0.5) / (df + 0.5))`,k1=1.2 / b=0.75 与 Elasticsearch 默认一致
+  - 零依赖分词器:英文按单词小写、中文按单字切分(生产方案为 jieba,注释中说明)
+  - 索引构建预计算词频/文档频率/文档长度,检索时 O(1) 取词频;得分 ≤ 0 的结果丢弃
+  - 完全向后兼容:新文件独立,不改动任何现有模块
+
+  Testing:
+  - 13 个单元测试全部通过(中英文检索、IDF 稀有词加权、长度归一化、空语料容错),全部离线可复现
+  - 现有 19 个测试不受影响,全套 32 个测试通过
+
+  Interview value:
+  - "BM25 公式是什么?" → 词频饱和 + 长度归一化 + IDF 三项
+  - "为什么 BM25 和向量检索互补?" → 稀疏精确匹配 vs 稠密语义匹配
+  - "k1 和 b 各自控制什么?" → 词频增益递减 vs 文档长度惩罚强度
+
 ## Next Task
 
-Milestone 3: Hybrid Search & RAG Optimization
+Milestone 3: Hybrid Search & RAG Optimization(进行中,Commit 2/7)
 
-- BM25 Retrieval
+- BM25 索引构建:从 ChromaDB 全量 chunks 构建索引(与向量库打通)
 - Hybrid Retrieval
 - RRF Fusion
 - Optional GraphRAG Exploration
