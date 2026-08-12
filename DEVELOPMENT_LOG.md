@@ -1,6 +1,6 @@
 # Intelligent Document Assistant — Development Log
 
-Last Updated: 2026-08-10
+Last Updated: 2026-08-12
 
 ---
 
@@ -73,6 +73,7 @@ while maintaining backward compatibility with the existing architecture.
 ### Hybrid Search(Milestone 3,开发中)
 
 - BM25 检索核心(手写公式 + 中英文分词,零依赖)
+- BM25 索引构建(从 ChromaDB 全量 chunks 构建,与向量库打通)
 
 ---
 
@@ -177,7 +178,7 @@ Hybrid Search & RAG Optimization
 Tasks:
 
 - [x] BM25 Retrieval(核心算法,2026-08-10)
-- [ ] BM25 索引构建(与向量库打通)
+- [x] BM25 索引构建(与向量库打通,2026-08-12)
 - [ ] Hybrid Retrieval
 - [ ] RRF Fusion
 - [ ] Optional GraphRAG Exploration
@@ -458,11 +459,36 @@ Completed (Milestone 3 — Commit 1/7):
   - "为什么 BM25 和向量检索互补?" → 稀疏精确匹配 vs 稠密语义匹配
   - "k1 和 b 各自控制什么?" → 词频增益递减 vs 文档长度惩罚强度
 
+## 2026-08-12
+
+Completed (Milestone 3 — Commit 2/7):
+
+- **BM25 索引构建** — created `app/rag/bm25_index.py` + `tests/test_bm25_index.py`
+
+  Design decisions:
+  - 桥接层而非修改 BM25 核心 —— Open/Closed 原则:核心只认 "List[str] 语料 + 下标",
+    元数据/来源由本层挂接;从 ChromaDB 全量 chunks 构建索引,与向量库打通
+  - 依赖注入保证离线可测:构造函数接受 collection-like 对象(只需暴露 Chroma
+    Collection 的 `get(include=[...])` 接口),测试注入 FakeCollection,无需真实向量库
+  - `from_chroma_store()` 便捷入口:鸭子类型(只需 `_collection`),不强制 isinstance
+    —— 便于 mock 注入,也避免模块顶层依赖 langchain_chroma
+  - 结果格式与 DocSearchTool 对齐:`{content, source, page?, score}`,score 预留给
+    RRF 融合排序(commit 4/7);空库返回 `[]` 不崩溃(项目容错惯例)
+
+  Testing:
+  - 8 个单元测试全部通过(结果格式/页码/未知来源兜底/空库/降序/from_chroma_store)
+  - 现有 32 个测试不受影响,全套 40 个测试通过
+  - 运行: `python -m unittest tests.test_bm25_index -v`
+
+  Interview value:
+  - 如何把纯算法(只认下标)桥接到真实存储(ChromaDB)而不破坏核心
+  - 依赖注入 + 鸭子类型如何让存储层代码离线可测
+  - 结果格式设计:为下游(融合排序/Agent Tool)预留 score 字段
+
 ## Next Task
 
-Milestone 3: Hybrid Search & RAG Optimization(进行中,Commit 2/7)
+Milestone 3: Hybrid Search & RAG Optimization(进行中,Commit 3/7)
 
-- BM25 索引构建:从 ChromaDB 全量 chunks 构建索引(与向量库打通)
 - Hybrid Retrieval
 - RRF Fusion
 - Optional GraphRAG Exploration

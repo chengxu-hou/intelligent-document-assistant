@@ -28,11 +28,11 @@ _Evolving from a RAG pipeline into a full AI Agent system._
 | 🔧 **Agent Tools** | DocSearch, Summary, Calculator, Export, Web Search | ✅ |
 | 🔁 **ReAct Loop** | Thought → Action → Observation → Final Answer | ✅ |
 | 🔌 **MCP Integration** | MCP Client + Protocol Layer + Tool Provider (stdio, JSON-RPC 2.0) | ✅ |
-| 🔍 **Hybrid Search** | BM25 词法检索核心(手写公式,零依赖) | 🚧 开发中 |
+| 🔍 **Hybrid Search** | BM25 词法检索核心 + ChromaDB 索引构建(手写公式,零依赖) | 🚧 开发中 |
 
 ### 🔮 Planned
 
-- Hybrid search (BM25 + Vector) — BM25 核心 ✅,融合与集成进行中
+- Hybrid search (BM25 + Vector) — BM25 核心 ✅,索引构建 ✅,融合与集成进行中
 - Multi-document management
 - Workflow engine
 
@@ -112,7 +112,7 @@ _Evolving from a RAG pipeline into a full AI Agent system._
 | **Framework** | LangChain |
 | **Vector DB** | ChromaDB |
 | **Embedding** | text-embedding-3-small |
-| **Sparse Retrieval** | BM25(手写实现,零依赖) |
+| **Sparse Retrieval** | BM25(手写实现,零依赖,支持从 ChromaDB 构建索引) |
 | **UI** | Streamlit |
 | **PDF** | PyPDF |
 
