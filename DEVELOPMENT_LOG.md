@@ -1,6 +1,6 @@
 # Intelligent Document Assistant — Development Log
 
-Last Updated: 2026-08-12
+Last Updated: 2026-08-14
 
 ---
 
@@ -74,6 +74,7 @@ while maintaining backward compatibility with the existing architecture.
 
 - BM25 检索核心(手写公式 + 中英文分词,零依赖)
 - BM25 索引构建(从 ChromaDB 全量 chunks 构建,与向量库打通)
+- Hybrid 混合检索(HybridRetriever: 向量 + BM25 融合,加权归一化,融合策略可插拔)
 
 ---
 
@@ -179,7 +180,7 @@ Tasks:
 
 - [x] BM25 Retrieval(核心算法,2026-08-10)
 - [x] BM25 索引构建(与向量库打通,2026-08-12)
-- [ ] Hybrid Retrieval
+- [x] Hybrid Retrieval(2026-08-14)
 - [ ] RRF Fusion
 - [ ] Optional GraphRAG Exploration
 
@@ -485,12 +486,42 @@ Completed (Milestone 3 — Commit 2/7):
   - 依赖注入 + 鸭子类型如何让存储层代码离线可测
   - 结果格式设计:为下游(融合排序/Agent Tool)预留 score 字段
 
+## 2026-08-14
+
+Completed (Milestone 3 — Commit 3/7):
+
+- **Hybrid Retrieval** — created `app/rag/hybrid_retriever.py` + `tests/test_hybrid_retriever.py`
+
+  Design decisions:
+  - 编排而非改造: 不动 BM25IndexBuilder 与向量检索任何代码, 新增 HybridRetriever 只做编排
+    —— 同一 collection 同时服务两侧: get() 建 BM25 索引, query() 做稠密检索(Open/Closed 原则)
+  - 默认融合策略为加权归一化: 稠密距离转相似度 1/(1+d) ∈ (0,1], 稀疏 BM25 得分按当次最大值
+    归一化, 再按权重相加 (fused = dense_weight*sim + sparse_weight*norm)
+    —— 先解决量纲问题: 稠密 ∈ [0,1] vs BM25 无上界(可到 10+), 直接相加会淹没向量信号
+  - fusion 参数可插拔: 传入自定义融合函数即可替换默认策略 —— commit 4/7 的 RRF 将借此接入,
+    无需改动本模块
+  - 去重与累加: 同一 chunk 两侧都可能命中, 按 content 去重且两侧加权贡献相加
+    (踩坑: 初版写成"取较大者", 0.5*1.0+0.5*1.0 被短路成 0.5, 测试精确断言捕捉后修正为累加)
+  - 单侧容错: 稠密失败(空库抛异常)/ 稀疏无命中时返回另一侧结果(得分保留原语义), 不崩溃
+  - 结果格式与 DocSearchTool / BM25IndexBuilder 对齐: {content, source, page?, score}
+  - from_chroma_store() 便捷入口与 BM25IndexBuilder 对称(鸭子类型, 懒加载路径一致)
+
+  Testing:
+  - 11 个单元测试全部通过(融合排序与精确得分/去重/单侧容错/可插拔融合/权重影响排序/
+    格式对齐/量纲/空库/复用索引)
+  - 现有 40 个测试不受影响, 全套 51 个测试通过
+  - 运行: `python -m unittest tests.test_hybrid_retriever -v`
+
+  Interview value:
+  - "为什么混合检索?" → 稀疏精确匹配 vs 稠密语义匹配互补
+  - "融合前为什么要归一化?" → 不同检索器得分量纲不同, 直接相加会失真
+  - "为什么融合要用 RRF?" → 只看排名不看分数, 天然免疫量纲问题(commit 4/7 揭晓)
+
 ## Next Task
 
-Milestone 3: Hybrid Search & RAG Optimization(进行中,Commit 3/7)
+Milestone 3: Hybrid Search & RAG Optimization(进行中,Commit 4/7)
 
-- Hybrid Retrieval
-- RRF Fusion
+- RRF Fusion(作为新 fusion 策略接入 HybridRetriever, 不改现有代码)
 - Optional GraphRAG Exploration
 
 Expected Outcome: Improved retrieval quality.
