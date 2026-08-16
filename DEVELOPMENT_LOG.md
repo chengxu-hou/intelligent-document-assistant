@@ -1,6 +1,6 @@
 # Intelligent Document Assistant — Development Log
 
-Last Updated: 2026-08-14
+Last Updated: 2026-08-17
 
 ---
 
@@ -70,11 +70,13 @@ while maintaining backward compatibility with the existing architecture.
 - MCP Client(initialize 握手 / tools/list / tools/call / 生命周期管理)
 - MCP Tool Provider(远端工具 → 动态 BaseTool 适配 → ToolRegistry 批量注册)
 
-### Hybrid Search(Milestone 3,开发中)
+### Hybrid Search(Milestone 3)
 
 - BM25 检索核心(手写公式 + 中英文分词,零依赖)
 - BM25 索引构建(从 ChromaDB 全量 chunks 构建,与向量库打通)
 - Hybrid 混合检索(HybridRetriever: 向量 + BM25 融合,加权归一化,融合策略可插拔)
+- RRF 融合(rrf_fusion: 只看排名 1/(60+rank),免疫量纲差异,零改动接入)
+- 集成 Agent 链路(get_hybrid_retriever 入口 + DocSearchTool 升级为混合检索)
 
 ---
 
@@ -103,7 +105,7 @@ Still missing:
 
 - Planning
 - MCP server 与真实环境联调验证(UI 配置入口)
-- Hybrid search
+- UI 链路(app/llm/chat.py)接入混合检索
 
 ---
 
@@ -181,7 +183,8 @@ Tasks:
 - [x] BM25 Retrieval(核心算法,2026-08-10)
 - [x] BM25 索引构建(与向量库打通,2026-08-12)
 - [x] Hybrid Retrieval(2026-08-14)
-- [ ] RRF Fusion
+- [x] RRF Fusion(2026-08-16)
+- [x] 集成 Agent 链路(DocSearchTool 升级为混合检索,2026-08-17)
 - [ ] Optional GraphRAG Exploration
 
 Expected Outcome:
@@ -517,11 +520,66 @@ Completed (Milestone 3 — Commit 3/7):
   - "融合前为什么要归一化?" → 不同检索器得分量纲不同, 直接相加会失真
   - "为什么融合要用 RRF?" → 只看排名不看分数, 天然免疫量纲问题(commit 4/7 揭晓)
 
+## 2026-08-16
+
+Completed (Milestone 3 — Commit 4/7):
+
+- **RRF Fusion** — created `app/rag/rrf.py` + `tests/test_rrf.py`
+
+  Design decisions:
+  - rrf_fusion 纯函数, 公式 score(d) = Σ 1/(constant + rank), constant 默认 60
+    (Cormack et al. 2009, 与 Elasticsearch / Weaviate 一致)
+  - 与 weighted_fusion 相同签名 (dense, sparse, k), 直接作为 HybridRetriever 的
+    fusion 参数传入 —— 兑现 commit 3/7 预留的可插拔设计, 现有代码零改动(开闭原则)
+  - RRF 只看排名不看分数: 免疫稠密(∈[0,1])与稀疏(0~10+)的量纲差异, 无需归一化
+    —— 这正是 weighted_fusion 需要按当次最大值归一化时引入的"分布依赖"问题的答案
+  - 去重累加语义与 weighted_fusion 一致(贡献相加, 不是取较大者); 单侧空时
+    直接返回另一侧(排名即原序, 等价且省事); 空库返回 []
+  - 测试踩坑: 单侧传 [] 会走"优雅降级"路径而非公式路径, 公式断言需保证两侧
+    非空且不重叠; 并列分时排序不稳定, 断言按 content 映射而非位置
+
+  Testing:
+  - 11 个单元测试全部通过(公式精确得分/量纲免疫/去重累加/单侧容错/常数可调/
+    端到端接入 HybridRetriever)
+  - 现有 51 个测试不受影响, 全套 62 个测试通过
+  - 运行: `python -m unittest tests.test_rrf -v`
+
+  Interview value:
+  - "为什么融合要用 RRF?" → 只看排名, 天然免疫不同检索器的量纲差异;
+    排名比分数稳定 —— 得分分布会随当次查询变化, 排名却相对稳健
+  - "RRF 的 constant 是什么?" → 平滑常数, 默认 60; 越大越弱化排名差距
+
+## 2026-08-17
+
+Completed (Milestone 3 — Commit 5/7):
+
+- **集成 Agent 链路** — modified `app/rag/retriever.py` + `app/agent/tools/doc_search.py` + `tests/test_doc_search.py`
+
+  Design decisions:
+  - get_hybrid_retriever() 集成入口: 复用 get_retriever() 的 Chroma 构建逻辑,
+    经 HybridRetriever.from_chroma_store 接线, 默认 fusion = rrf_fusion
+    —— 向后兼容: get_retriever() 原样保留, chat.py / summary_skill.py 不受影响
+  - DocSearchTool 从纯向量检索升级为混合检索: 精确术语(如 "GPT-4o")靠 BM25
+    词法侧命中, 语义表达靠向量侧 —— 排序质量提升, 工具契约完全不变
+  - 输出契约保持: 剥离内部 score 字段, LLM 可见输出仍是 content/source/page
+    (变化的只是排序, 不是协议 —— 避免破坏已有 Agent 行为)
+  - 容错惯例不变: 空库/异常返回 [], 不抛给 Runtime
+
+  Testing:
+  - 3 个单元测试全部通过(契约不变与参数透传/空库容错/入口接线断言 fusion)
+  - 现有 62 个测试不受影响, 全套 65 个测试通过
+  - 运行: `python -m unittest tests.test_doc_search -v`
+
+  Interview value:
+  - "如何把新检索器接入已有系统?" → 新增入口函数 + 最小化改动调用方,
+    输出契约不变, 用测试锁定接线
+  - 工具封装与内部实现解耦: LLM 只感知结果排序变好, 无需感知检索器变化
+
 ## Next Task
 
-Milestone 3: Hybrid Search & RAG Optimization(进行中,Commit 4/7)
+Milestone 3: Hybrid Search & RAG Optimization(进行中,Commit 6/7)
 
-- RRF Fusion(作为新 fusion 策略接入 HybridRetriever, 不改现有代码)
+- UI 链路(app/llm/chat.py)接入混合检索 —— 与 DocSearchTool 对称
 - Optional GraphRAG Exploration
 
 Expected Outcome: Improved retrieval quality.
