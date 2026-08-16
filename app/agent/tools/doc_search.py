@@ -1,14 +1,15 @@
 """
 DocSearchTool — 文档检索工具
 
-将现有的 RAG 语义检索封装为 Agent Tool。
+将现有的 RAG 检索封装为 Agent Tool（Milestone 3 起升级为混合检索：
+向量语义 + BM25 词法 + RRF 融合排序）。
 当 LLM 需要回答关于已上传文档的问题时，
 通过 Tool Calling 调用此工具，从知识库中检索相关文档片段。
 
 工作流程:
   LLM 判断需要查文档
     → 调用 DocSearchTool(query="用户的问题")
-    → 工具执行 RAG 语义检索
+    → 工具执行混合检索（稠密 + 稀疏 + RRF 融合）
     → 返回相关文档片段列表（含内容和来源）
     → LLM 根据 Observation 生成最终答案
 
@@ -22,7 +23,7 @@ DocSearchTool — 文档检索工具
 from typing import Any, Dict, List
 
 from app.agent.base_tool import BaseTool
-from app.rag.retriever import get_retriever
+from app.rag.retriever import get_hybrid_retriever
 
 
 class DocSearchTool(BaseTool):
@@ -43,7 +44,7 @@ class DocSearchTool(BaseTool):
         "properties": {
             "query": {
                 "type": "string",
-                "description": "用户的原始问题或搜索关键词，用于在文档知识库中进行语义检索"
+                "description": "用户的原始问题或搜索关键词，用于在文档知识库中进行混合检索(向量语义 + BM25 词法)"
             }
         },
         "required": ["query"]
@@ -53,10 +54,14 @@ class DocSearchTool(BaseTool):
     k: int = 3
 
     def run(self, query: str) -> List[Dict[str, str]]:
-        """执行语义检索
+        """执行混合检索
 
         接收用户问题，从 ChromaDB 知识库中检索最相关的 k 个文档片段。
-        结果按相关性降序排列。
+        结果按相关度降序排列。
+
+        Milestone 3 升级: 从纯向量检索改为混合检索 ——
+          稠密(向量语义) + 稀疏(BM25 词法) + RRF 融合排序。
+        精确术语(如 "GPT-4o")现在也能靠词法侧命中, 而不再依赖语义向量。
 
         参数:
             query: 用户的问题
@@ -69,26 +74,18 @@ class DocSearchTool(BaseTool):
             如果知识库为空或检索失败，返回空列表。
         """
         try:
-            # 获取 ChromaDB retriever（从持久化目录加载已有向量库）
-            retriever = get_retriever()
+            # 构建混合检索器（从持久化目录加载向量库, 同时构建 BM25 索引）
+            hybrid = get_hybrid_retriever()
 
-            # 执行语义检索，返回 k 个最相关的文档块
-            docs = retriever.invoke(query)
+            # 混合检索返回 {content, source, page?, score}, 按融合得分降序
+            results = hybrid.retrieve(query, k=self.k)
 
-            # 将 Document 对象转为结构化字典
-            results = []
-            for doc in docs:
-                result: Dict[str, str] = {
-                    "content": doc.page_content,
-                    "source": doc.metadata.get("source", "unknown"),
-                }
-                # 页码不是每个文档都有，有的话附加到结果中
-                if "page" in doc.metadata:
-                    result["page"] = str(doc.metadata["page"])
-
-                results.append(result)
-
-            return results
+            # 只保留工具契约字段: 去掉内部 score, 保持 LLM 可见的输出格式不变
+            # (变的只是排序质量, 而不是输出协议)
+            return [
+                {key: r[key] for key in ("content", "source", "page") if key in r}
+                for r in results
+            ]
 
         except Exception:
             # 知识库为空（尚未上传文档或构建向量库）时，
