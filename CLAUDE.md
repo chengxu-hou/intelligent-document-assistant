@@ -4,7 +4,7 @@
 
 A RAG-based document question-answering system, gradually evolving into an AI Agent system.
 
-**Current Phase:** Milestone 3 — Hybrid Search & RAG Optimization (in progress: BM25 core ✅, index ✅, hybrid retrieval ✅, RRF fusion ✅, agent integration ✅, commit 5/7)
+**Current Phase:** Milestone 3 — Hybrid Search & RAG Optimization (in progress: BM25 core ✅, index ✅, hybrid retrieval ✅, RRF fusion ✅, agent integration ✅, UI chat path integration ✅, commit 6/7)
 
 ## Before You Begin
 

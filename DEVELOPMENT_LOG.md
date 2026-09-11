@@ -1,6 +1,6 @@
 # Intelligent Document Assistant — Development Log
 
-Last Updated: 2026-08-17
+Last Updated: 2026-09-11
 
 ---
 
@@ -77,6 +77,7 @@ while maintaining backward compatibility with the existing architecture.
 - Hybrid 混合检索(HybridRetriever: 向量 + BM25 融合,加权归一化,融合策略可插拔)
 - RRF 融合(rrf_fusion: 只看排名 1/(60+rank),免疫量纲差异,零改动接入)
 - 集成 Agent 链路(get_hybrid_retriever 入口 + DocSearchTool 升级为混合检索)
+- UI 链路接入(hybrid_adapter: dict → Document 适配 + 按块数缓存的检索器, chat.py 引用展示逻辑零改动)
 
 ---
 
@@ -105,13 +106,12 @@ Still missing:
 
 - Planning
 - MCP server 与真实环境联调验证(UI 配置入口)
-- UI 链路(app/llm/chat.py)接入混合检索
 
 ---
 
 # Roadmap
 
-## Milestone 1 (Current)
+## Milestone 1 (Completed)
 
 Agent Runtime + Tool Calling
 
@@ -185,6 +185,7 @@ Tasks:
 - [x] Hybrid Retrieval(2026-08-14)
 - [x] RRF Fusion(2026-08-16)
 - [x] 集成 Agent 链路(DocSearchTool 升级为混合检索,2026-08-17)
+- [x] UI 链路接入混合检索(2026-09-11)
 - [ ] Optional GraphRAG Exploration
 
 Expected Outcome:
@@ -575,11 +576,52 @@ Completed (Milestone 3 — Commit 5/7):
     输出契约不变, 用测试锁定接线
   - 工具封装与内部实现解耦: LLM 只感知结果排序变好, 无需感知检索器变化
 
+## 2026-09-11
+
+Completed (Milestone 3 — Commit 6/7):
+
+- **UI 链路接入混合检索** — created `app/rag/hybrid_adapter.py` + `tests/test_hybrid_adapter.py`, modified `app/llm/chat.py`
+
+  Design decisions:
+  - 契约不对齐才是真正的难点: chat.py 原走纯向量检索(LangChain Retriever →
+    Document, 靠 .page_content 拼 context、靠 .metadata 拼 sources), 而
+    HybridRetriever 返回 {content, source, page?, score} 的 dict —— 调用方法
+    (invoke vs retrieve)与元素类型都不同, 不是"换一行函数名"能接的
+  - Adapter 模式而非改写调用方: 新增一层只做形状转换(dict → Document),
+    chat.py 的引用展示逻辑一行不动 —— 把改动压在适配层, 而不是 UI 下游
+    (HybridRetriever 内部已有 Document → dict 的转换, 本层补上反向)
+  - 缓存以向量库块数为版本键: chat.py 每次提问都取一次检索器(Streamlit 每次
+    交互重跑整个脚本), 而 from_chroma_store() 构造时就全量构建 BM25 索引
+    (O(语料))—— 不缓存等于每问一句重建一次索引, 在"检索优化"的里程碑里反而
+    引入延迟退化。build_vector_store 是追加式写入, 块数单调增长, 故该键有效
+  - 已知局限写进注释而不是假装严密: 替换文档且块数恰好不变时缓存不失效,
+    后果是"检索结果不完整"而非崩溃
+  - 依赖注入保持离线可测: version_fn / build_fn / retriever 三个注入点,
+    测试无需真实向量库(与 BM25IndexBuilder / HybridRetriever 惯例一致)
+  - 空库返回 [] 不抛异常, 与 DocSearchTool 一致(旧纯向量链路在空库时会抛)
+
+  Testing:
+  - 13 个单元测试全部通过(形状映射 / 参数透传 / 空库 / 缓存命中与失效 /
+    clear_cache / 真实接线断言 RRF 融合与块数取值)
+  - 现有 65 个测试不受影响, 全套 78 个测试通过
+  - 运行: `python -m unittest tests.test_hybrid_adapter -v`
+
+  Interview value:
+  - "两条链路数据形状不同怎么接?" → Adapter 模式 + 单一转换点, 避免下游连锁改动
+  - "为什么缓存键选块数?" → 用便宜的版本探针(O(1) count)代替昂贵的重建(O(语料));
+    缓存失效策略要按业务写入模式(追加式)设计
+  - 已知局限要显式说明, 而不是宣称缓存永远正确
+
+Note: 真实 UI 端到端验证(Streamlit 上传文档 → 提问 → 引用展示)需本地运行;
+单元测试已覆盖接线与形状转换。
+
 ## Next Task
 
-Milestone 3: Hybrid Search & RAG Optimization(进行中,Commit 6/7)
+Milestone 3: Hybrid Search & RAG Optimization(进行中,Commit 7/7)
 
-- UI 链路(app/llm/chat.py)接入混合检索 —— 与 DocSearchTool 对称
-- Optional GraphRAG Exploration
+- Optional GraphRAG Exploration(评估是否值得引入)
+- 遗留小改进: 把 Chroma 构造提取到 `app/rag/vector_store.py` 的 get_vector_store(),
+  消除 retriever.py / hybrid_adapter.py 中的重复(4 行 × 3 处)
+- MCP server 与真实环境联调验证(UI 配置入口, Milestone 2 遗留)
 
 Expected Outcome: Improved retrieval quality.

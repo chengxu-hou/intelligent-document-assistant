@@ -28,12 +28,11 @@ _Evolving from a RAG pipeline into a full AI Agent system._
 | 🔧 **Agent Tools** | DocSearch, Summary, Calculator, Export, Web Search | ✅ |
 | 🔁 **ReAct Loop** | Thought → Action → Observation → Final Answer | ✅ |
 | 🔌 **MCP Integration** | MCP Client + Protocol Layer + Tool Provider (stdio, JSON-RPC 2.0) | ✅ |
-| 🔍 **Hybrid Search** | BM25 核心 + ChromaDB 索引 + 混合检索(RRF 融合,策略可插拔) + 已集成 Agent 检索链路 | ✅ |
+| 🔍 **Hybrid Search** | BM25 核心 + ChromaDB 索引 + 混合检索(RRF 融合,策略可插拔) + 已接入 Agent 与 UI 两条检索链路 | ✅ |
 
 ### 🔮 Planned
 
-- Hybrid search (BM25 + Vector) — BM25 核心 ✅,索引构建 ✅,混合检索 ✅,RRF 融合 ✅,集成 Agent 链路 ✅
-- Multi-document management
+- Hybrid search (BM25 + Vector) — BM25 核心 ✅,索引构建 ✅,混合检索 ✅,RRF 融合 ✅,集成 Agent 链路 ✅,接入 UI 链路 ✅
 - Multi-document management
 - Workflow engine
 
@@ -133,6 +132,7 @@ intelligent-document-assistant/
 │   ├── llm/              # LLM setup, prompts, chat logic
 │   ├── rag/              # RAG pipeline (loader, splitter, retriever, vector store)
 │   │   ├── hybrid_retriever.py  # - Dense + sparse fusion retrieval
+│   │   ├── hybrid_adapter.py    # - dict → Document adapter for the UI path (cached)
 │   │   ├── rrf.py               # - RRF fusion strategy (rank-only, pluggable)
 │   └── skills/           # Skill framework (summary, export)
 ├── data/                 # User docs & vector DB (gitignored)
