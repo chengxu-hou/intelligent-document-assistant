@@ -6,7 +6,7 @@ from langchain_openai import ChatOpenAI
 
 from app.llm.prompt import RAG_PROMPT
 from app.llm.model import llm
-from app.rag.retriever import get_retriever
+from app.rag.hybrid_adapter import retrieve_documents
 from app.skills.router import route_query
 
 load_dotenv()
@@ -29,9 +29,9 @@ def ask_question(
 
         return skill.run(question)
 
-    retriever = get_retriever()
-
-    docs = retriever.invoke(question)
+    # 混合检索(向量 + BM25 + RRF 融合), 适配层返回 Document
+    # —— 下游拼 context / sources 的逻辑完全不变(引用展示契约保持)
+    docs = retrieve_documents(question)
 
     context = "\n\n".join(
         doc.page_content
