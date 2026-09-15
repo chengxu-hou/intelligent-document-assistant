@@ -29,14 +29,11 @@
 
 from typing import Any, Callable, Dict, List, Optional
 
-from langchain_chroma import Chroma
 from langchain_core.documents import Document
 
-from app.rag.embedding import get_embeddings
 from app.rag.hybrid_retriever import HybridRetriever
 from app.rag.rrf import rrf_fusion
-
-PERSIST_DIRECTORY = "data/vector_db"
+from app.rag.vector_store import get_vector_store
 
 # 模块级缓存: Streamlit 重跑脚本不会重新导入模块, 因此这里能跨交互存活。
 # (若放在函数内局部变量, 每次提问都会重建索引, 缓存形同虚设)
@@ -108,22 +105,12 @@ def _corpus_version() -> int:
     只读计数, 不触发 embedding 计算, 因此远比构建 BM25 索引便宜
     —— 这是"先取版本号, 再决定是否重建"的前提。
     """
-    store = Chroma(
-        persist_directory=PERSIST_DIRECTORY,
-        embedding_function=get_embeddings(),
-    )
-
-    return store._collection.count()
+    return get_vector_store()._collection.count()
 
 
 def _build_hybrid_retriever() -> HybridRetriever:
     """真实构建: 从持久化向量库构建混合检索器(默认 RRF 融合)。"""
-    store = Chroma(
-        persist_directory=PERSIST_DIRECTORY,
-        embedding_function=get_embeddings(),
-    )
-
-    return HybridRetriever.from_chroma_store(store, fusion=rrf_fusion)
+    return HybridRetriever.from_chroma_store(get_vector_store(), fusion=rrf_fusion)
 
 
 def get_cached_hybrid_retriever(
@@ -158,6 +145,6 @@ def clear_cache() -> None:
     _CACHED_VERSION = None
 
 
-# 注: _corpus_version / _build_hybrid_retriever 里的 Chroma 构造(4 行)与
-# app/rag/retriever.py 中的两处重复。本步刻意不改动 retriever.py(控制改动面),
-# 后续可在 app/rag/vector_store.py 提取 get_vector_store() 统一复用。
+# 注: 向量库的打开方式已收敛到 app/rag/vector_store.get_vector_store()
+# —— 读写分工: build_vector_store() 负责写入, get_vector_store() 负责打开已有库。
+# retriever.py 与这里原先各写一遍的 4 行构造, 现已各自只剩一次函数调用。

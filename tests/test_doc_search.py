@@ -71,8 +71,9 @@ class TestGetHybridRetriever(unittest.TestCase):
             def query(self, query_texts=None, n_results=None, include=None):
                 raise RuntimeError("empty")
 
-        with mock.patch("app.rag.retriever.Chroma") as chroma_cls, \
-             mock.patch("app.rag.retriever.get_embeddings") as get_emb:
+        # Chroma 构造已收敛到 vector_store.get_vector_store(), 故补丁点随接线一起移动
+        with mock.patch("app.rag.vector_store.Chroma") as chroma_cls, \
+             mock.patch("app.rag.vector_store.get_embeddings") as get_emb:
             # Chroma 实例的 _collection 是 from_chroma_store 的鸭子类型入口
             chroma_cls.return_value._collection = FakeCollection()
             hybrid = get_hybrid_retriever()

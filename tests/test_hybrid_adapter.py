@@ -205,8 +205,9 @@ class TestRealWiring(unittest.TestCase):
                     "metadatas": [{}, {}, {}],
                 }
 
-        with mock.patch("app.rag.hybrid_adapter.Chroma") as chroma_cls, \
-             mock.patch("app.rag.hybrid_adapter.get_embeddings"):
+        # Chroma 构造已收敛到 vector_store.get_vector_store(), 故补丁点随接线一起移动
+        with mock.patch("app.rag.vector_store.Chroma") as chroma_cls, \
+             mock.patch("app.rag.vector_store.get_embeddings"):
             chroma_cls.return_value._collection = FakeCollection()
 
             # 缓存键: 只读计数, 不构建索引
