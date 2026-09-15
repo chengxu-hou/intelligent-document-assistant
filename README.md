@@ -134,6 +134,7 @@ intelligent-document-assistant/
 │   │   ├── hybrid_retriever.py  # - Dense + sparse fusion retrieval
 │   │   ├── hybrid_adapter.py    # - dict → Document adapter for the UI path (cached)
 │   │   ├── rrf.py               # - RRF fusion strategy (rank-only, pluggable)
+│   │   ├── vector_store.py      # - Ingestion write path + get_vector_store() read entry
 │   └── skills/           # Skill framework (summary, export)
 ├── data/                 # User docs & vector DB (gitignored)
 ├── outputs/              # Generated exports (gitignored)

@@ -1,6 +1,6 @@
 # Intelligent Document Assistant — Development Log
 
-Last Updated: 2026-09-11
+Last Updated: 2026-09-15
 
 ---
 
@@ -186,6 +186,7 @@ Tasks:
 - [x] RRF Fusion(2026-08-16)
 - [x] 集成 Agent 链路(DocSearchTool 升级为混合检索,2026-08-17)
 - [x] UI 链路接入混合检索(2026-09-11)
+- [x] 读路径重构: get_vector_store() 统一向量库入口(2026-09-15)
 - [ ] Optional GraphRAG Exploration
 
 Expected Outcome:
@@ -615,13 +616,53 @@ Completed (Milestone 3 — Commit 6/7):
 Note: 真实 UI 端到端验证(Streamlit 上传文档 → 提问 → 引用展示)需本地运行;
 单元测试已覆盖接线与形状转换。
 
+## 2026-09-15
+
+Completed (Milestone 3 — 读路径重构, 技术债清理):
+
+- **提取 get_vector_store()** — modified `app/rag/vector_store.py` +
+  `app/rag/retriever.py` + `app/rag/hybrid_adapter.py` + 2 个测试文件
+
+  Design decisions:
+  - 单一真相来源: "打开已持久化的库"这段 4 行原先在 retriever.py(2 处)与
+    hybrid_adapter.py(2 处)各写一遍, PERSIST_DIRECTORY 常量也重复 3 份 ——
+    任何一处要改(M4 的元数据过滤、持久化目录可配置化)都得同步改 4 遍,
+    现在收敛为一次函数调用
+  - 读写分工: build_vector_store() 是写入路径(切分 → embedding → 落库),
+    get_vector_store() 是读取路径(只打开已有库) —— 这也正是 M4 元数据过滤
+    将来要落地的唯一入口(过滤条件只需在这里加一次)
+  - 行为不变优先于"顺手变快": 刻意不做 lru_cache ——
+    hybrid_adapter._corpus_version() 需要每次读到"当前"块数, 把 store 实例
+    缓存起来是语义变化而不是重构。重构的验收标准是"行为是否改变",
+    一旦混入优化就失去了这个验收手段, 两件事必须分开
+  - 依赖方向: split_documents 改为函数内懒加载 —— 切分/解析(PyPDF、
+    text splitters)是写入路径专属依赖, 读取路径(retriever / hybrid_adapter /
+    chat.py / doc_search)不该被它拖累
+  - 改动面权衡: 本次触及 5 个文件, 超出"每步 ≤3 文件"的惯例。
+    原因是拆成两次提交会让代码停在"两条打开库的路并存"的中间态,
+    比超一个数字更糟 —— 故按一次原子提交处理
+  - 测试补丁点随接线移动(retriever.Chroma / hybrid_adapter.Chroma →
+    vector_store.Chroma): patch 点移动本身就是接线变更的体现, 不是附带损害
+
+  Testing:
+  - 全套 78 个测试通过, 重构前后一致(用例数与断言均未改动 —— 纯提取不改行为)
+  - 额外做导入冒烟: retriever / hybrid_adapter / chat / agent.tools / app_ui
+    均无循环导入
+  - 运行: `python -m unittest tests.test_doc_search tests.test_hybrid_adapter -v`
+
+  Interview value:
+  - "什么时候该提取重复代码?" → 当重复的份数会乘到下几处修改上时。
+    本例的触发条件很明确: M4 加元数据过滤要改 4 处 → 提取后改 1 处
+  - "重构和优化的边界在哪?" → 重构的验收是行为不变; 把 lru_cache 这类优化
+    混进重构, 就没法再用"行为是否改变"来验收 —— 拆成两个提交才验收得动
+  - 读写路径分离: 打开库与写入库的依赖集不同, 分离后读路径可以更轻
+    (这是"接口隔离"在模块依赖上的体现)
+
 ## Next Task
 
 Milestone 3: Hybrid Search & RAG Optimization(进行中,Commit 7/7)
 
 - Optional GraphRAG Exploration(评估是否值得引入)
-- 遗留小改进: 把 Chroma 构造提取到 `app/rag/vector_store.py` 的 get_vector_store(),
-  消除 retriever.py / hybrid_adapter.py 中的重复(4 行 × 3 处)
 - MCP server 与真实环境联调验证(UI 配置入口, Milestone 2 遗留)
 
 Expected Outcome: Improved retrieval quality.
